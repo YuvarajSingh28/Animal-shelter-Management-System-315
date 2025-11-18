@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Animal Shelter Management</title>
+<style>
+  /* Reset */
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: #fdf6e3; color: #444;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.5;
+  }
+  a { color: #0077cc; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button, input, select, textarea {
+    font-family: inherit; font-size: 1rem;
+  }
+
+  .container {
+    max-width: 1024px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+
+  /* Header */
+  h1, h2 {
+    color: #004d40;
+    margin-bottom: 1rem;
+  }
+  h2 {
+    border-bottom: 2px solid #004d40;
+    padding-bottom: 0.3rem;
+  }
+
+  /* Buttons */
+  button {
+    background: #00796b;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+    transition: background 0.25s ease-in-out;
+  }
+  button:hover { background: #004d40; }
+
+  /* Forms */
+  form {
+    background: white;
+    padding: 1.5rem 2rem;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    max-width: 500px;
+    margin-bottom: 2rem;
+  }
+  form > * + * {
+    margin-top: 1rem;
+  }
+  input[type=text], input[type=password], input[type=number], input[type=date], select, textarea {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    resize: vertical;
+  }
+  textarea {
+    min-height: 80px;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+  }
+  thead {
+    background: #00796b;
+    color: white;
+  }
+  th, td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+  }
+  tbody tr:nth-child(even) {
+    background: #f1f8f7;
+  }
+
+  /* Badges */
+  .badge {
+    font-weight: 600;
+    padding: 0.25em 0.7em;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    user-select: none;
+  }
+  .badge-Healthy { background-color: #4caf50; color: white; }
+  .badge-Sick { background-color: #f44336; color: white; }
+  .badge-NeedsAttention { background-color: #ff9800; color: white; }
+
+  /* Tabs navigation */
+  .tabs {
+    display: flex;
+    border-bottom: 2px solid #004d40;
+    margin-bottom: 1.5rem;
+  }
+  .tabBtn {
+    flex: 1;
+    padding: 0.75rem 0;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 600;
+    border: none;
+    background: #e0f2f1;
+    color: #004d40;
+    transition: background-color 0.3s;
+  }
+  .tabBtn:hover, .tabBtn.active {
+    background: #004d40;
+    color: white;
+  }
+  .tabContent {
+    display: none;
+  }
+  .tabContent.active {
+    display: block;
+  }
+
+  /* Authentication forms */
+  #authSection {
+    max-width: 360px;
+    margin: 3rem auto;
+    padding: 2rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  }
+  #authSection h2 {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    color: #004d40;
+  }
+  #authSection p {
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="authSection">
+  <h2 id="loginTitle">Login</h2>
+  <form id="loginForm">
+    <input type="text" id="loginUsername" placeholder="Username" required />
+    <input type="password" id="loginPassword" placeholder="Password" required />
+    <button type="submit">Login</button>
+  </form>
+  <p id="registerPrompt">Don't have an account? <a href="#" id="showRegister">Register here</a></p>
+
+  <h2 id="registerTitle" style="display:none;">Register</h2>
+  <form id="registerForm" style="display:none;">
+    <input type="text" id="registerUsername" placeholder="Choose Username" required />
+    <input type="password" id="registerPassword" placeholder="Choose Password" required />
+    <button type="submit">Register</button>
+  </form>
+  <p id="loginPrompt" style="display:none;">Already have an account? <a href="#" id="showLogin">Login here</a></p>
+</div>
+
+<div class="container" id="dashboardSection" style="display:none;">
+  <h1>Animal Shelter Dashboard</h1>
+  <button id="logoutBtn" style="margin-bottom: 2rem;">Logout</button>
+
+  <div class="tabs">
+    <button class="tabBtn active" data-tab="animalsTab">Animals</button>
+    <button class="tabBtn" data-tab="addAnimalTab">Add Animal</button>
+    <button class="tabBtn" data-tab="adoptionsTab">Adoptions</button>
+    <button class="tabBtn" data-tab="addAdoptionTab">Add Adoption</button>
+    <button class="tabBtn" data-tab="medicalTab">Medical Records</button>
+    <button class="tabBtn" data-tab="addMedicalTab">Add Medical Record</button>
+  </div>
+
+  <section id="animalsTab" class="tabContent active">
+    <h2>Animals</h2>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Name</th><th>Species</th><th>Breed</th><th>Age</th><th>Health</th><th>Arrival Date</th></tr>
+      </thead>
+      <tbody id="animalsTableBody"></tbody>
+    </table>
+  </section>
+
+  <section id="addAnimalTab" class="tabContent">
+    <h2>Add Animal</h2>
+    <form id="addAnimalForm">
+      <input type="text" id="animalName" placeholder="Name" required />
+      <select id="animalSpecies" required>
+        <option value="">Select Species</option>
+        <option>Dog</option><option>Cat</option><option>Other</option>
+      </select>
+      <input type="text" id="animalBreed" placeholder="Breed" />
+      <input type="number" id="animalAge" placeholder="Age (years)" min="0" />
+      <select id="animalGender" required>
+        <option value="">Select Gender</option>
+        <option>Male</option><option>Female</option>
+      </select>
+      <select id="animalHealth" required>
+        <option value="">Select Health</option>
+        <option>Healthy</option><option>Needs Attention</option><option>Sick</option>
+      </select>
+      <button type="submit">Add Animal</button>
+    </form>
+  </section>
+
+  <section id="adoptionsTab" class="tabContent">
+    <h2>Adoption Records</h2>
+    <table>
+      <thead>
+        <tr><th>Animal Name</th><th>Adopter Name</th><th>Adoption Date</th></tr>
+      </thead>
+      <tbody id="adoptionsTableBody"></tbody>
+    </table>
+  </section>
+
+  <section id="addAdoptionTab" class="tabContent">
+    <h2>Add Adoption</h2>
+    <form id="addAdoptionForm">
+      <input type="text" id="adoptAnimalName" placeholder="Animal Name" required />
+      <input type="text" id="adopterName" placeholder="Adopter Name" required />
+      <input type="date" id="adoptionDate" required />
+      <button type="submit">Add Adoption</button>
+    </form>
+  </section>
+
+  <section id="medicalTab" class="tabContent">
+    <h2>Medical Records</h2>
+    <table>
+      <thead>
+        <tr><th>Animal Name</th><th>Checkup Date</th><th>Vet Name</th><th>Diagnosis</th><th>Treatment</th></tr>
+      </thead>
+      <tbody id="medicalTableBody"></tbody>
+    </table>
+  </section>
+
+  <section id="addMedicalTab" class="tabContent">
+    <h2>Add Medical Record</h2>
+    <form id="addMedicalForm">
+      <input type="text" id="medAnimalName" placeholder="Animal Name" required />
+      <input type="date" id="checkupDate" required />
+      <input type="text" id="vetName" placeholder="Vet Name" required />
+      <textarea id="diagnosis" placeholder="Diagnosis" required></textarea>
+      <textarea id="treatment" placeholder="Treatment" required></textarea>
+      <button type="submit">Add Medical Record</button>
+    </form>
+  </section>
+</div>
+
+<script>
+  const API_BASE_URL = 'http://localhost:3000';
+
+  const authSection = document.getElementById('authSection');
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+  const registerTitle = document.getElementById('registerTitle');
+  const showRegisterLink = document.getElementById('showRegister');
+  const showLoginLink = document.getElementById('showLogin');
+  const registerPrompt = document.getElementById('registerPrompt');
+  const loginPrompt = document.getElementById('loginPrompt');
+  const dashboardSection = document.getElementById('dashboardSection');
+
+  showRegisterLink.addEventListener('click', e => {
+    e.preventDefault();
+    loginForm.style.display = 'none';
+    registerForm.style.display = 'block';
+    registerTitle.style.display = 'block';
+    registerPrompt.style.display = 'none';
+    loginPrompt.style.display = 'block';
+  });
+
+  showLoginLink.addEventListener('click', e => {
+    e.preventDefault();
+    registerForm.style.display = 'none';
+    registerTitle.style.display = 'none';
+    loginForm.style.display = 'block';
+    loginPrompt.style.display = 'none';
+    registerPrompt.style.display = 'block';
+  });
+
+  registerForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const username = document.getElementById('registerUsername').value.trim();
+    const password = document.getElementById('registerPassword').value;
+    try {
+      const res = await fetch(`${API_BASE_URL}/register`, {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({username, password})
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert('Registered successfully! Please login.');
+        showLoginLink.click();
+        registerForm.reset();
+      } else {
+        alert('Registration error: ' + (data.message || 'Unknown error'));
+      }
+    } catch (err) {
+      alert('Registration failed: ' + err.message);
+    }
+  });
+
+  loginForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    try {
+      const res = await fetch(`${API_BASE_URL}/login`, {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({username, password})
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert('Login successful');
+        authSection.style.display = 'none';
+        dashboardSection.style.display = 'block';
+        loadDashboardData();
+      } else {
+        alert('Login failed: ' + (data.message || 'Invalid credentials'));
+      }
+    } catch (err) {
+      alert('Login error: ' + err.message);
+    }
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    dashboardSection.style.display = 'none';
+    authSection.style.display = 'block';
+  });
+
+  const tabs = document.querySelectorAll('.tabBtn');
+  const tabContents = document.querySelectorAll('.tabContent');
+  
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tabContents.forEach(tc => tc.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  async function loadDashboardData() {
+    await loadAnimals();
+    await loadAdoptions();
+    await loadMedicalRecords();
+  }
+
+  async function loadAnimals() {
+    try {
+      const res = await fetch(`${API_BASE_URL}/animals`);
+      const animals = await res.json();
+      const tbody = document.getElementById('animalsTableBody');
+      tbody.innerHTML = '';
+      animals.forEach(({id, name, species, breed, age, health, arrivalDate}) => {
+        const tr = document.createElement('tr');
+        const healthClass = 'badge-' + health.replace(/\s+/g, '');
+        tr.innerHTML = `
+          <td>${id}</td><td>${name}</td><td>${species}</td><td>${breed || ''}</td><td>${age || ''}</td>
+          <td><span class="badge ${healthClass}">${health}</span></td><td>${arrivalDate ? arrivalDate.split('T')[0] : ''}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    } catch (err) { alert('Could not load animals: ' + err.message); }
+  }
+
+  document.getElementById('addAnimalForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = {
+      name: document.getElementById('animalName').value,
+      species: document.getElementById('animalSpecies').value,
+      breed: document.getElementById('animalBreed').value,
+      age: parseInt(document.getElementById('animalAge').value),
+      gender: document.getElementById('animalGender').value,
+      health: document.getElementById('animalHealth').value,
+      arrivalDate: new Date().toISOString().split('T')[0]
+    };
+    try {
+      const res = await fetch(`${API_BASE_URL}/animals`, {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)
+      });
+      const msg = await res.json();
+      alert(msg.message || 'Animal added');
+      e.target.reset();
+      loadAnimals();
+    } catch (err) {
+      alert('Error adding animal: ' + err.message);
+    }
+  });
+
+  async function loadAdoptions() {
+    try {
+      const res = await fetch(`${API_BASE_URL}/adoptions`);
+      const adoptions = await res.json();
+      const tbody = document.getElementById('adoptionsTableBody');
+      tbody.innerHTML = '';
+      adoptions.forEach(({animalName, adopterName, adoptionDate}) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${animalName}</td><td>${adopterName}</td><td>${adoptionDate.split('T')[0]}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    } catch (err) {
+      alert('Could not load adoptions: ' + err.message);
+    }
+  }
+
+  document.getElementById('addAdoptionForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = {
+      animalName: document.getElementById('adoptAnimalName').value,
+      adopterName: document.getElementById('adopterName').value,
+      adoptionDate: document.getElementById('adoptionDate').value
+    };
+    try {
+      const res = await fetch(`${API_BASE_URL}/adoptions`, {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)
+      });
+      const msg = await res.json();
+      alert(msg.message || 'Adoption record added');
+      e.target.reset();
+      loadAdoptions();
+    } catch (err) {
+      alert('Error adding adoption: ' + err.message);
+    }
+  });
+
+  async function loadMedicalRecords() {
+    try {
+      const res = await fetch(`${API_BASE_URL}/medical`);
+      const records = await res.json();
+      const tbody = document.getElementById('medicalTableBody');
+      tbody.innerHTML = '';
+      records.forEach(({animalName, checkupDate, vetName, diagnosis, treatment}) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${animalName}</td><td>${checkupDate.split('T')[0]}</td><td>${vetName}</td><td>${diagnosis}</td><td>${treatment}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    } catch (err) {
+      alert('Could not load medical records: ' + err.message);
+    }
+  }
+
+  document.getElementById('addMedicalForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = {
+      animalName: document.getElementById('medAnimalName').value,
+      checkupDate: document.getElementById('checkupDate').value,
+      vetName: document.getElementById('vetName').value,
+      diagnosis: document.getElementById('diagnosis').value,
+      treatment: document.getElementById('treatment').value,
+    };
+    try {
+      const res = await fetch(`${API_BASE_URL}/medical`, {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)
+      });
+      const msg = await res.json();
+      alert(msg.message || 'Medical record added');
+      e.target.reset();
+      loadMedicalRecords();
+    } catch (err) {
+      alert('Error adding medical record: ' + err.message);
+    }
+  });
+</script>
+
+</body>
+</html>
